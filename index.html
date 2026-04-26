@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>LUXRIDE | Premium Car Rental</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border-radius: 4px;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Section Transitions */
+        section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+        
+        .car-card {
+            transition: all 0.3s ease;
+        }
+        .car-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ccc;
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+        }
+        
+        .step-indicator {
+            transition: color 0.3s ease;
+        }
+
+        /* Hero Background Animations */
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .animated-gradient-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(125deg, 
+                #0a0a2a 0%, 
+                #0f0f3a 15%,
+                #1a1a4e 30%,
+                #0a0a2a 45%,
+                #0d0d35 60%,
+                #1a1a4e 75%,
+                #0a0a2a 100%);
+            background-size: 300% 300%;
+            animation: gradientShift 12s ease infinite;
+            z-index: 0;
+        }
+
+        .animated-gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%);
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        .animated-gradient-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.12) 0%, transparent 50%);
+            animation: pulseGlow 5s ease-in-out infinite reverse;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .floating-shape {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.1));
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: floatShape 8s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatShape {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            33% { transform: translate(30px, -40px) scale(1.1); opacity: 0.6; }
+            66% { transform: translate(-20px, 30px) scale(0.9); opacity: 0.3; }
+        }
+
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.8), rgba(6, 182, 212, 0.4));
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleFloat 15s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-20vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .light-beam {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.4), rgba(6, 182, 212, 0.6), rgba(59, 130, 246, 0.4), transparent);
+            animation: beamMove 8s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes beamMove {
+            0% { transform: translateX(-20px); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateX(calc(100vw + 20px)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+    <div class="text-center">
+        <div class="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <div class="gradient-text text-xl font-bold">LUXRIDE</div>
+        <p class="text-gray-400 mt-2">Loading experience...</p>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="fixed top-0 w-full z-50 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+        <a href="#" class="text-2xl font-bold"><span class="gradient-text">LUXRIDE</span></a>
+        <div class="hidden md:flex space-x-8">
+            <a href="#home" class="hover:text-blue-400 transition">Home</a>
+            <a href="#cars" class="hover:text-blue-400 transition">Cars</a>
+            <a href="#booking" class="hover:text-blue-400 transition">Book</a>
+            <a href="#about" class="hover:text-blue-400 transition">About</a>
+            <a href="#testimonials" class="hover:text-blue-400 transition">Reviews</a>
+            <a href="#contact" class="hover:text-blue-400 transition">Contact</a>
+        </div>
+        <button class="hidden md:block btn-primary px-6 py-2 rounded-full font-semibold">Sign In</button>
+        <button class="md:hidden text-white text-2xl" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+    </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="fixed inset-0 bg-black/95 backdrop-blur-xl z-40 hidden flex-col items-center justify-center space-y-6 text-xl" id="mobile-menu">
+    <button class="absolute top-6 right-6 text-3xl" id="close-menu"><i class="fas fa-times"></i></button>
+    <a href="#home" class="hover:text-blue-400 transition">Home</a>
+    <a href="#cars" class="hover:text-blue-400 transition">Cars</a>
+    <a href="#booking" class="hover:text-blue-400 transition">Book</a>
+    <a href="#about" class="hover:text-blue-400 transition">About</a>
+    <a href="#testimonials" class="hover:text-blue-400 transition">Reviews</a>
+    <a href="#contact" class="hover:text-blue-400 transition">Contact</a>
+    <button class="btn-primary px-8 py-3 rounded-full font-semibold">Sign In</button>
+</div>
+
+<!-- Hero Section with Animated Background -->
+<section id="home" class="relative h-screen w-full overflow-hidden">
+    <!-- Animated Gradient Background -->
+    <div class="animated-gradient-bg"></div>
+    
+    <!-- Grid Lines -->
+    <div class="grid-lines"></div>
+    
+    <!-- Floating Orbs -->
+    <div class="floating-shape" style="width: 300px; height: 300px; top: 10%; left: -100px; animation-delay: 0s;"></div>
+    <div class="floating-shape" style="width: 200px; height: 200px; bottom: 20%; right: -50px; animation-delay: 2s; background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.1));"></div>
+    <div class="floating-shape" style="width: 400px; height: 400px; top: 50%; left: 60%; animation-delay: 4s; filter: blur(80px);"></div>
+    
+    <!-- Light Beams -->
+    <div class="light-beam" style="animation-delay: 0s; left: 10%;"></div>
+    <div class="light-beam" style="animation-delay: 2s; left: 30%; width: 3px;"></div>
+    <div class="light-beam" style="animation-delay: 4s; left: 50%;"></div>
+    <div class="light-beam" style="animation-delay: 1s; left: 70%; width: 1.5px;"></div>
+    <div class="light-beam" style="animation-delay: 3s; left: 85%;"></div>
+    
+    <!-- Dynamic Particles Container -->
+    <div id="particles-container" class="absolute inset-0 z-0"></div>
+    
+    <div class="relative z-20 flex flex-col items-center justify-center h-full text-center px-4">
+        <div class="inline-block rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1 text-sm font-medium text-blue-400 backdrop-blur-sm mb-6 animate-pulse">
+            Premium Car Rental
+        </div>
+        <h1 class="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 animate-fade-in">
+            Drive Your <span class="gradient-text">Dream Car</span>
+        </h1>
+        <p class="text-lg md:text-xl text-gray-300 max-w-2xl mb-10 animate-fade-in-up">
+            Experience the thrill of driving the world's most luxurious and high-performance vehicles. Book your dream ride today.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 animate-fade-in-up">
+            <a href="#cars" class="btn-primary px-8 py-4 rounded-full font-semibold text-white inline-block">Browse Cars <i class="fas fa-arrow-right ml-2"></i></a>
+            <a href="#booking" class="glass px-8 py-4 rounded-full font-semibold text-white hover:bg-white/10 transition inline-block">Book Now</a>
+        </div>
+    </div>
+    
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
+        <div class="w-6 h-10 border-2 border-gray-400 rounded-full flex justify-center">
+            <div class="w-1.5 h-3 bg-blue-500 rounded-full mt-2 animate-pulse"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Car Showcase Section -->
+<section id="cars" class="py-24 px-6">
+    <div class="container mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">Our <span class="gradient-text">Premium Fleet</span></h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">Choose from our collection of handpicked luxury and performance vehicles</p>
+        </div>
+        
+        <!-- Filters -->
+        <div class="flex flex-wrap justify-center gap-3 mb-12">
+            <button class="filter-btn active px-6 py-2 rounded-full font-medium transition-all" data-filter="all">All</button>
+            <button class="filter-btn px-6 py-2 rounded-full font-medium transition-all" data-filter="luxury">Luxury</button>
+            <button class="filter-btn px-6 py-2 rounded-full font-medium transition-all" data-filter="sports">Sports</button>
+            <button class="filter-btn px-6 py-2 rounded-full font-medium transition-all" data-filter="suv">SUV</button>
+        </div>
+        
+        <!-- Cars Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="cars-grid"></div>
+    </div>
+</section>
+
+<!-- Booking System Section -->
+<section id="booking" class="py-24 px-6 bg-gradient-to-b from-transparent via-blue-950/20 to-transparent">
+    <div class="container mx-auto max-w-4xl">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">Book Your <span class="gradient-text">Dream Ride</span></h2>
+            <p class="text-gray-400">Simple, fast, and secure booking process</p>
+        </div>
+        
+        <div class="glass-dark rounded-2xl p-8">
+            <!-- Progress Steps -->
+            <div class="mb-8">
+                <div class="flex justify-between mb-2">
+                    <span class="step-indicator text-sm text-blue-500" data-step="1">Select Car</span>
+                    <span class="step-indicator text-sm text-gray-500" data-step="2">Pick Dates</span>
+                    <span class="step-indicator text-sm text-gray-500" data-step="3">Your Info</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full">
+                    <div class="h-full bg-gradient-to-r from-blue-600 to-cyan-600 rounded-full transition-all duration-300" id="progress-bar" style="width: 33.33%"></div>
+                </div>
+            </div>
+            
+            <!-- Step 1 -->
+            <div id="step-1" class="booking-step">
+                <h3 class="text-2xl font-bold mb-6">Choose Your Car</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8" id="car-options"></div>
+                <button class="next-step w-full btn-primary py-3 rounded-full font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>Continue</button>
+            </div>
+            
+            <!-- Step 2 -->
+            <div id="step-2" class="booking-step hidden">
+                <h3 class="text-2xl font-bold mb-6">Select Rental Dates</h3>
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Pick-up Date</label>
+                        <input type="date" id="start-date" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Return Date</label>
+                        <input type="date" id="end-date" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white">
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button class="prev-step px-6 py-3 rounded-full border border-white/20 font-semibold hover:bg-white/10 transition">Back</button>
+                    <button class="next-step flex-1 btn-primary py-3 rounded-full font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div id="step-3" class="booking-step hidden">
+                <h3 class="text-2xl font-bold mb-6">Your Information</h3>
+                <div class="space-y-4 mb-8">
+                    <input type="text" id="full-name" placeholder="Full Name" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white focus:border-blue-500 focus:outline-none">
+                    <input type="email" id="email" placeholder="Email Address" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white focus:border-blue-500 focus:outline-none">
+                    <input type="tel" id="phone" placeholder="Phone Number" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white focus:border-blue-500 focus:outline-none">
+                </div>
+                <div class="flex gap-4">
+                    <button class="prev-step px-6 py-3 rounded-full border border-white/20 font-semibold hover:bg-white/10 transition">Back</button>
+                    <button id="submit-booking" class="flex-1 btn-primary py-3 rounded-full font-semibold">Confirm Booking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-24 px-6">
+    <div class="container mx-auto max-w-6xl">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">More Than Just <span class="gradient-text">Car Rental</span></h2>
+                <p class="text-gray-300 leading-relaxed mb-6">
+                    Founded in 2010, LUXRIDE has been at the forefront of luxury mobility solutions. 
+                    We curate the finest collection of premium vehicles, ensuring every journey becomes 
+                    an unforgettable experience.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center gap-3"><i class="fas fa-check-circle text-blue-400 text-xl"></i><span>Premium Fleet</span></div>
+                    <div class="flex items-center gap-3"><i class="fas fa-clock text-blue-400 text-xl"></i><span>24/7 Support</span></div>
+                    <div class="flex items-center gap-3"><i class="fas fa-shield-alt text-blue-400 text-xl"></i><span>Insured Rides</span></div>
+                    <div class="flex items-center gap-3"><i class="fas fa-map-marker-alt text-blue-400 text-xl"></i><span>8 Locations</span></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="text-center p-6 glass rounded-2xl"><div class="text-4xl font-bold gradient-text counter" data-target="5000">0</div><div class="text-sm text-gray-400 mt-2">Happy Clients</div></div>
+                <div class="text-center p-6 glass rounded-2xl"><div class="text-4xl font-bold gradient-text counter" data-target="120">0</div><div class="text-sm text-gray-400 mt-2">Luxury Cars</div></div>
+                <div class="text-center p-6 glass rounded-2xl"><div class="text-4xl font-bold gradient-text counter" data-target="15">0</div><div class="text-sm text-gray-400 mt-2">Years Excellence</div></div>
+                <div class="text-center p-6 glass rounded-2xl"><div class="text-4xl font-bold gradient-text counter" data-target="8">0</div><div class="text-sm text-gray-400 mt-2">Locations</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section id="testimonials" class="py-24 px-6 bg-gradient-to-b from-black via-blue-950/5 to-black">
+    <div class="container mx-auto max-w-5xl text-center">
+        <h2 class="text-4xl md:text-5xl font-bold mb-12">What Our <span class="gradient-text">Clients Say</span></h2>
+        <div class="grid md:grid-cols-3 gap-6" id="testimonials-grid"></div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-24 px-6">
+    <div class="container mx-auto max-w-6xl">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">Get In <span class="gradient-text">Touch</span></h2>
+            <p class="text-gray-400">We're here to answer your questions and help you book your dream car</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-12">
+            <div class="space-y-6">
+                <div class="flex items-start gap-4"><div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="fas fa-envelope text-blue-400 text-xl"></i></div><div><h3 class="font-semibold">Email Us</h3><p class="text-gray-400">hello@luxride.com</p></div></div>
+                <div class="flex items-start gap-4"><div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="fas fa-phone text-blue-400 text-xl"></i></div><div><h3 class="font-semibold">Call Us</h3><p class="text-gray-400">+1 (555) 123-4567</p></div></div>
+                <div class="flex items-start gap-4"><div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="fas fa-map-marker-alt text-blue-400 text-xl"></i></div><div><h3 class="font-semibold">Visit Us</h3><p class="text-gray-400">123 Luxury Avenue, Beverly Hills, CA 90210</p></div></div>
+                <div class="h-48 rounded-xl overflow-hidden glass flex items-center justify-center bg-gradient-to-br from-blue-900/20 to-cyan-900/20">
+                    <p class="text-gray-400"><i class="fas fa-map-marked-alt mr-2"></i> Beverly Hills Showroom</p>
+                </div>
+            </div>
+            <form id="contact-form" class="space-y-4">
+                <input type="text" placeholder="Your Name" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white focus:border-blue-500 focus:outline-none transition" required>
+                <input type="email" placeholder="Email Address" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white focus:border-blue-500 focus:outline-none transition" required>
+                <textarea rows="5" placeholder="Your Message" class="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-white focus:border-blue-500 focus:outline-none transition resize-none" required></textarea>
+                <button type="submit" class="w-full btn-primary py-3 rounded-full font-semibold">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer class="py-8 text-center text-gray-500 border-t border-white/10">
+    <p>&copy; 2024 LUXRIDE. All rights reserved. Experience the extraordinary.</p>
+</footer>
+
+<script>
+    // Hide loader
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 500);
+        }, 1000);
+    });
+
+    // Create dynamic particles
+    function createParticles() {
+        const container = document.getElementById('particles-container');
+        if (!container) return;
+        
+        const particleCount = 80;
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 4 + 1;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = Math.random() * 10 + 8 + 's';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particle.style.opacity = Math.random() * 0.5 + 0.2;
+            container.appendChild(particle);
+        }
+    }
+    
+    createParticles();
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) {
+            navbar.classList.add('glass', 'py-2');
+            navbar.classList.remove('py-4');
+        } else {
+            navbar.classList.remove('glass', 'py-2');
+            navbar.classList.add('py-4');
+        }
+    });
+
+    // Mobile menu
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const closeMenu = document.getElementById('close-menu');
+    
+    if (mobileMenuBtn) {
+        mobileMenuBtn.onclick = () => mobileMenu.classList.remove('hidden');
+    }
+    if (closeMenu) {
+        closeMenu.onclick = () => mobileMenu.classList.add('hidden');
+    }
+    document.querySelectorAll('#mobile-menu a').forEach(link => {
+        link.onclick = () => mobileMenu.classList.add('hidden');
+    });
+
+    // Section scroll animations
+    const sections = document.querySelectorAll('section');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+    sections.forEach(section => observer.observe(section));
+
+    // Car Data
+    const carsData = [
+        { id: 1, name: 'Lamborghini Huracán', price: 899, category: 'sports', image: 'https://images.unsplash.com/photo-1621135802920-133df287f89c?w=600&h=400&fit=crop', specs: { speed: '325 km/h', seats: 2, fuel: 'Petrol' } },
+        { id: 2, name: 'Ferrari SF90', price: 1099, category: 'sports', image: 'https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=600&h=400&fit=crop', specs: { speed: '340 km/h', seats: 2, fuel: 'Hybrid' } },
+        { id: 3, name: 'Rolls Royce Ghost', price: 1299, category: 'luxury', image: 'https://images.unsplash.com/photo-1631295868223-63228b40f9e4?w=600&h=400&fit=crop', specs: { speed: '250 km/h', seats: 5, fuel: 'Petrol' } },
+        { id: 4, name: 'Porsche 911 Turbo S', price: 749, category: 'sports', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&h=400&fit=crop', specs: { speed: '330 km/h', seats: 4, fuel: 'Petrol' } },
+        { id: 5, name: 'Mercedes G-Wagon', price: 599, category: 'suv', image: 'https://images.unsplash.com/photo-1520034475321-cbe63696469a?w=600&h=400&fit=crop', specs: { speed: '210 km/h', seats: 5, fuel: 'Diesel' } },
+        { id: 6, name: 'Bentley Continental GT', price: 999, category: 'luxury', image: 'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=600&h=400&fit=crop', specs: { speed: '318 km/h', seats: 4, fuel: 'Petrol' } }
+    ];
+    
+    // Render Cars
+    function renderCars(filter = 'all') {
+        const grid = document.getElementById('cars-grid');
+        if (!grid) return;
+        const filtered = filter === 'all' ? carsData : carsData.filter(c => c.category === filter);
+        grid.innerHTML = filtered.map(car => `
+            <div class="glass-dark rounded-2xl overflow-hidden car-card cursor-pointer group" onclick="alert('View details for ${car.name} - Premium 3D viewer available!')">
+                <div class="relative h-52 overflow-hidden">
+                    <img src="${car.image}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${car.name}">
+                    <div class="absolute top-4 right-4"><span class="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600">${car.category}</span></div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold">${car.name}</h3>
+                    <div class="mt-2"><span class="text-2xl font-bold text-blue-400">$${car.price}</span><span class="text-gray-400">/day</span></div>
+                    <div class="mt-4 flex justify-between border-t border-white/10 pt-4">
+                        <div><i class="fas fa-tachometer-alt text-blue-400"></i> <span class="text-sm">${car.specs.speed}</span></div>
+                        <div><i class="fas fa-users text-blue-400"></i> <span class="text-sm">${car.specs.seats} seats</span></div>
+                        <div><i class="fas fa-gas-pump text-blue-400"></i> <span class="text-sm">${car.specs.fuel}</span></div>
+                    </div>
+                    <button class="mt-6 w-full btn-primary py-2 rounded-full font-medium">View Details</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.onclick = function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            renderCars(this.dataset.filter);
+        };
+    });
+    renderCars();
+    
+    // Render car options for booking
+    const carOptionsDiv = document.getElementById('car-options');
+    let selectedCar = null;
+    
+    if (carOptionsDiv) {
+        carsData.forEach(car => {
+            const btn = document.createElement('button');
+            btn.className = 'p-4 rounded-xl border-2 border-white/10 text-left hover:border-white/30 transition';
+            btn.innerHTML = `<div class="font-semibold">${car.name}</div><div class="text-sm text-gray-400">$${car.price}/day</div>`;
+            btn.onclick = () => {
+                document.querySelectorAll('#car-options button').forEach(b => b.classList.remove('border-blue-500', 'bg-blue-500/20'));
+                btn.classList.add('border-blue-500', 'bg-blue-500/20');
+                const nextBtn = document.querySelector('#step-1 .next-step');
+                if (nextBtn) nextBtn.disabled = false;
+                selectedCar = car;
+            };
+            carOptionsDiv.appendChild(btn);
+        });
+    }
+    
+    // Booking flow
+    let currentStep = 1;
+    const steps = document.querySelectorAll('.booking-step');
+    const nextBtns = document.querySelectorAll('.next-step');
+    const prevBtns = document.querySelectorAll('.prev-step');
+    const progressBar = document.getElementById('progress-bar');
+    const stepIndicators = document.querySelectorAll('.step-indicator');
+    
+    function updateStep(step) {
+        steps.forEach((s, i) => {
+            if (i + 1 === step) s.classList.remove('hidden');
+            else s.classList.add('hidden');
+        });
+        if (progressBar) {
+            progressBar.style.width = `${((step - 1) / 2) * 100}%`;
+        }
+        stepIndicators.forEach((ind, i) => {
+            if (i + 1 <= step) ind.classList.add('text-blue-500');
+            else ind.classList.remove('text-blue-500');
+        });
+    }
+    
+    nextBtns.forEach(btn => {
+        btn.onclick = () => {
+            if (currentStep < 3) {
+                currentStep++;
+                updateStep(currentStep);
+            }
+        };
+    });
+    
+    prevBtns.forEach(btn => {
+        btn.onclick = () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStep(currentStep);
+            }
+        };
+    });
+    
+    // Date pickers validation
+    const startDateInput = document.getElementById('start-date');
+    const endDateInput = document.getElementById('end-date');
+    
+    if (startDateInput && endDateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        startDateInput.min = today;
+        
+        startDateInput.onchange = () => {
+            endDateInput.min = startDateInput.value;
+            const nextBtn = document.querySelector('#step-2 .next-step');
+            if (nextBtn && startDateInput.value && endDateInput.value) {
+                nextBtn.disabled = false;
+            }
+        };
+        
+        endDateInput.onchange = () => {
+            const nextBtn = document.querySelector('#step-2 .next-step');
+            if (nextBtn && startDateInput.value && endDateInput.value) {
+                nextBtn.disabled = false;
+            }
+        };
+    }
+    
+    // Submit booking
+    const submitBtn = document.getElementById('submit-booking');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            const name = document.getElementById('full-name')?.value;
+            const email = document.getElementById('email')?.value;
+            if (name && email) {
+                alert('Booking confirmed! We will contact you shortly.');
+                currentStep = 1;
+                updateStep(1);
+                if (startDateInput) startDateInput.value = '';
+                if (endDateInput) endDateInput.value = '';
+                document.getElementById('full-name').value = '';
+                document.getElementById('email').value = '';
+                document.getElementById('phone').value = '';
+            } else {
+                alert('Please fill all fields');
+            }
+        };
+    }
+    
+    // Counters animation
+    const counters = document.querySelectorAll('.counter');
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                const target = parseInt(counter.dataset.target);
+                let current = 0;
+                const increment = target / 50;
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.innerText = Math.ceil(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCounter();
+                counterObserver.unobserve(counter);
+            }
+        });
+    }, { threshold: 0.5 });
+    counters.forEach(c => counterObserver.observe(c));
+    
+    // Testimonials data
+    const testimonials = [
+        { name: 'Jennifer Lawrence', role: 'CEO, Tech Corp', text: 'Absolutely incredible experience! The car was pristine and service top-notch. Highly recommend LUXRIDE for any luxury car needs.', rating: 5, image: 'https://randomuser.me/api/portraits/women/68.jpg' },
+        { name: 'Michael Chen', role: 'Entrepreneur', text: 'The best car rental experience I\'ve ever had. From booking to drop-off, everything was seamless. The fleet is outstanding!', rating: 5, image: 'https://randomuser.me/api/portraits/men/32.jpg' },
+        { name: 'Sarah Williams', role: 'Travel Blogger', text: 'Driving a luxury car has never been easier. The team at LUXRIDE made sure every detail was perfect. Will definitely use again!', rating: 5, image: 'https://randomuser.me/api/portraits/women/44.jpg' }
+    ];
+    
+    const testimonialsGrid = document.getElementById('testimonials-grid');
+    if (testimonialsGrid) {
+        testimonialsGrid.innerHTML = testimonials.map(t => `
+            <div class="glass rounded-2xl p-8 text-center">
+                <div class="flex justify-center gap-1 mb-4">
+                    ${'<i class="fas fa-star text-yellow-400"></i>'.repeat(t.rating)}
+                </div>
+                <p class="text-gray-200 italic">"${t.text}"</p>
+                <div class="mt-6 flex items-center justify-center gap-4">
+                    <img src="${t.image}" class="w-12 h-12 rounded-full object-cover" alt="${t.name}">
+                    <div class="text-left">
+                        <div class="font-semibold">${t.name}</div>
+                        <div class="text-sm text-gray-400">${t.role}</div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // Contact form
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm) {
+        contactForm.onsubmit = (e) => {
+            e.preventDefault();
+            alert('Message sent! We will get back to you soon.');
+            e.target.reset();
+        };
+    }
+    
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    
+    // Add CSS animation for fade-in
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 1s ease-out;
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 1s ease-out 0.3s both;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>
